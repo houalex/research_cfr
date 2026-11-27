@@ -1,22 +1,27 @@
-"""Run Vanilla CFR on Kuhn Poker and record its convergence."""
+"""Run CFR+ on Kuhn Poker and record its convergence."""
 
 import argparse
 import csv
 from pathlib import Path
 from time import perf_counter
 
-from algorithms.vanilla_cfr import VanillaCFR
+from algorithms.cfr_plus import CFRPlus
 from evaluation.exploitability import evaluate_exploitability
 from games.kuhn import load_kuhn
+from games.leduc import load_leduc
 
 
-def run_baseline(iterations=10000, eval_every=100, output=None):
+def run_cfr_plus(iterations=10000, eval_every=100, output=None, game_name="kuhn"):
     """Train in batches, evaluate the average policy, and write a CSV."""
     if iterations <= 0 or eval_every <= 0:
         raise ValueError("iterations and eval_every must be positive.")
 
-    game = load_kuhn()
-    solver = VanillaCFR(game)
+    game_loaders = {
+        "kuhn": load_kuhn,
+        "leduc": load_leduc,
+    }
+    game = game_loaders[game_name]()
+    solver = CFRPlus(game)
     rows = []
     total_evaluation_seconds = 0.0
 
@@ -42,7 +47,7 @@ def run_baseline(iterations=10000, eval_every=100, output=None):
         )
 
     if output is None:
-        output = Path("results/data/vanilla_cfr_kuhn.csv")
+        output = Path(f"results/data/cfr_plus_{game_name}.csv")
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
 
@@ -59,8 +64,9 @@ def run_baseline(iterations=10000, eval_every=100, output=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--iterations", type=int, default=10000)
+    parser.add_argument("--iterations", type=int, default=20000)
     parser.add_argument("--eval-every", type=int, default=100)
     parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--game", choices=["kuhn", "leduc"], default="kuhn")
     args = parser.parse_args()
-    run_baseline(args.iterations, args.eval_every, args.output)
+    run_cfr_plus(args.iterations, args.eval_every, args.output, args.game)

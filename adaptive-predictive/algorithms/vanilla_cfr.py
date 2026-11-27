@@ -13,6 +13,8 @@ class VanillaCFR:
             raise ValueError("This implementation requires exactly two players.")
         if game.get_type().dynamics != pyspiel.GameType.Dynamics.SEQUENTIAL:
             raise ValueError("This implementation requires a sequential game.")
+        if game.get_type().utility != pyspiel.GameType.Utility.ZERO_SUM:
+            raise ValueError("This implementation requires a zero-sum game.")
         self.game = game
         self.regret_sum = {}
         self.strategy_sum = {}
